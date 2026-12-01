@@ -4,7 +4,7 @@ Tags: howtowp, starter, bluwp
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.4.0
+Stable tag: 0.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,6 +37,10 @@ No. Download new versions from https://howtowp.ir and upload them.
 `npm run build` writes `assets/admin`. Open `admin/harness/preview.html` to view it under real WordPress admin CSS.
 
 == Changelog ==
+
+= 0.5.0 =
+* Brand URLs live in brand.php. Another store build can change the display name and those URLs without changing the text domain, namespaces, Bluwp, or saved options.
+* Dashboard updates run only when the brand sets an update server URL. This copy leaves that URL empty.
 
 = 0.4.0 =
 * English is the source language. Persian (fa_IR) ships in languages/. The admin direction follows the site locale.

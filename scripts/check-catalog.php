@@ -60,6 +60,129 @@ function htw_catalog_php_files( string $plugin_dir ): array {
 }
 
 /**
+ * Read one single-quoted value from brand.php.
+ */
+function htw_catalog_brand_field( string $source, string $key ): ?string {
+	$pattern = "/'" . preg_quote( $key, '/' ) . "'\\s*=>\\s*'([^']*)'/";
+	if ( 1 !== preg_match( $pattern, $source, $match ) ) {
+		return null;
+	}
+	return $match[1];
+}
+
+/**
+ * Read one plugin header value.
+ */
+function htw_catalog_header_value( string $source, string $name ): string {
+	$pattern = '/^\s*\*\s*' . preg_quote( $name, '/' ) . ':\s*(.*)$/m';
+	if ( 1 !== preg_match( $pattern, $source, $match ) ) {
+		return '';
+	}
+	return trim( $match[1] );
+}
+
+/**
+ * The committed howtowp brand, brand.php, and the wpland config agree.
+ *
+ * @param array<int, string> $errors Collected failures.
+ */
+function htw_catalog_brand(
+	string $root,
+	string $plugin_dir,
+	string $slug,
+	string $main_src,
+	string $readme,
+	array &$errors
+): void {
+	$brand_src = (string) @file_get_contents( $plugin_dir . '/brand.php' );
+	if ( '' === $brand_src ) {
+		$errors[] = 'Missing brand.php. Store URLs are read from that file.';
+		return;
+	}
+	$pairs = array(
+		'plugin_uri'   => 'Plugin URI',
+		'author_uri'   => 'Author URI',
+		'update_uri'   => 'Update URI',
+		'author'       => 'Author',
+		'display_name' => 'Plugin Name',
+	);
+	foreach ( $pairs as $key => $name ) {
+		$value = htw_catalog_brand_field( $brand_src, $key );
+		if ( null === $value ) {
+			$errors[] = 'brand.php is missing ' . $key . '.';
+			continue;
+		}
+		$header = htw_catalog_header_value( $main_src, $name );
+		if ( $value !== $header ) {
+			$errors[] = 'brand.php ' . $key . ' does not match the ' . $name . ' header.';
+		}
+	}
+
+	$howtowp = json_decode( (string) @file_get_contents( $root . '/brands/howtowp.json' ), true );
+	if ( ! is_array( $howtowp ) ) {
+		$errors[] = 'brands/howtowp.json is missing or invalid.';
+	} else {
+		$keys = array(
+			'id',
+			'author',
+			'author_uri',
+			'plugin_uri',
+			'support_url',
+			'docs_url',
+			'update_uri',
+			'update_server_url',
+			'license_server_url',
+			'default_locale',
+			'contributors',
+		);
+		foreach ( $keys as $key ) {
+			if ( ! isset( $howtowp[ $key ] ) || ! is_string( $howtowp[ $key ] ) ) {
+				$errors[] = 'brands/howtowp.json is missing string ' . $key . '.';
+				continue;
+			}
+			$expected = str_replace( '{slug}', $slug, $howtowp[ $key ] );
+			if ( htw_catalog_brand_field( $brand_src, $key ) !== $expected ) {
+				$errors[] = 'brand.php ' . $key . ' does not match brands/howtowp.json.';
+			}
+		}
+	}
+
+	$wpland = json_decode( (string) @file_get_contents( $root . '/brands/wpland.json' ), true );
+	if ( ! is_array( $wpland ) ) {
+		$errors[] = 'brands/wpland.json is missing or invalid.';
+	} else {
+		if ( ( $wpland['id'] ?? '' ) !== 'wpland' ) {
+			$errors[] = 'brands/wpland.json id must be wpland.';
+		}
+		if ( ( $wpland['default_locale'] ?? '' ) !== 'en_US' ) {
+			$errors[] = 'brands/wpland.json default_locale must be en_US.';
+		}
+		$repo = is_array( $wpland['mirror'] ?? null ) ? ( $wpland['mirror']['repo'] ?? '' ) : '';
+		if ( ! is_string( $repo ) || '' === $repo ) {
+			$errors[] = 'brands/wpland.json mirror.repo must name the mirror repository.';
+		} elseif ( ! str_contains( $repo, '{slug}' ) && ! str_contains( $repo, $slug ) ) {
+			$errors[] = 'brands/wpland.json mirror.repo must include {slug} or the plugin slug.';
+		}
+		$url_keys = array( 'author_uri', 'plugin_uri', 'update_uri', 'support_url', 'docs_url', 'license_server_url' );
+		foreach ( $url_keys as $url_key ) {
+			$url = $wpland[ $url_key ] ?? '';
+			if ( ! is_string( $url ) || ! str_starts_with( $url, 'https://' ) ) {
+				$errors[] = 'brands/wpland.json ' . $url_key . ' must be an https URL.';
+			}
+		}
+	}
+
+	$contributors = htw_catalog_brand_field( $brand_src, 'contributors' );
+	$listed       = '';
+	if ( 1 === preg_match( '/^Contributors:\s*(.+)$/m', $readme, $match ) ) {
+		$listed = trim( $match[1] );
+	}
+	if ( is_string( $contributors ) && '' !== $listed && $listed !== $contributors ) {
+		$errors[] = 'readme.txt Contributors does not match brand.php.';
+	}
+}
+
+/**
  * Run the check. Returns a process exit code.
  */
 function htw_catalog_main(): int {
@@ -276,6 +399,8 @@ function htw_catalog_main(): int {
 			}
 		}
 	}
+
+	htw_catalog_brand( $root, $plugin_dir, $slug, $main_src, $readme, $errors );
 
 	if ( array() !== $errors ) {
 		foreach ( $errors as $error ) {

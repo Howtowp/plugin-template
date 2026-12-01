@@ -27,3 +27,29 @@ jobs:
       tag: ${{ inputs.tag || github.ref_name }}
       dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
     secrets: inherit
+
+  # After the Howtowp release: build the wpland brand and publish it to the
+  # mirror org. A missing WPLAND_PUSH_TOKEN skips this job's work with a warning.
+  # The mirror is never pushed back to this repository.
+  wpland-mirror:
+    name: Wpland brand mirror
+    needs: release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: PHP 8.1
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          extensions: zip
+          coverage: none
+
+      - name: Build the wpland brand and publish the mirror
+        env:
+          WPLAND_PUSH_TOKEN: ${{ secrets.WPLAND_PUSH_TOKEN }}
+        run: bash scripts/publish-wpland-mirror.sh

@@ -22,13 +22,14 @@ The admin UI is a VibeFarsi React app in `admin/`, built with Vite into `assets/
 │ ├── assets/admin/         Vite build (manifest, JS, CSS). React is external.
 │ ├── AI-GUIDE.md  readme.txt  uninstall.php  languages/  tests/
 │ └── composer.json  package.json  phpcs.xml.dist  phpstan.neon.dist  phpunit.xml.dist
+├── brands/               howtowp.json and wpland.json (build input; never ships)
 ├── docs/ data/ design/ research/ scripts/ dev/   project material, NEVER ships
 ├── product.json  product.schema.json
 ├── .release.yml            plugin_dir: plugin-template
 └── .github/workflows/      release.yml · plugin-check.yml (includes PHP 8.1 lint + catalog check)
 ```
 
-`docs/`, `data/`, `design/`, `research/`, `scripts/`, `dev/` never ship. Simple layout (plugin at repo root) is still supported by the release workflow for old product repos.
+`brands/`, `docs/`, `data/`, `design/`, `research/`, `scripts/`, `dev/` never ship. `brand.php` inside the plugin folder does ship; the JSON files do not. Simple layout (plugin at repo root) is still supported by the release workflow for old product repos.
 
 ## Security & standards
 
@@ -70,6 +71,7 @@ Then install Bluwp on the site and, when the settings screen should render, buil
 - **Build admin CSS/JS:** `cd plugin-template && npm run build`. Commit `assets/admin` when the source changes. CI fails if the build is stale. IranSans needs a commercial license; Vazirmatn (OFL) is the bundled face. See the design-system doc.
 - **Update embedded Bluwp:** `./scripts/update-bluwp.sh <directory-or-tgz>`, then `php scripts/check-catalog.php`. Stay inside `HTW_PT_BLUWP_MIN` / `HTW_PT_BLUWP_BELOW` (`>= 0.3.0 < 0.4.0`). A jump to 0.4 is a breaking framework upgrade, not a drive-by edit. The namespace stays `Howtowp\Bluwp`.
 - **Extensibility:** `do_action` / `apply_filters` with the `htw_pt_` prefix, listed in `docs/hooks.md` and `AI-GUIDE.md`.
+- **Build a store brand:** `php scripts/build-brand.php --brand=wpland` (PHP 8.1). It rewrites headers and `brand.php` only. See CONTRIBUTING.md, “Selling on wpland.org”.
 
 ## Quality rules
 
@@ -108,7 +110,7 @@ Guide: [`docs/releasing.md`](docs/releasing.md). Agent rule: `.cursor/rules/rele
 2. Bump the same `X.Y.Z` everywhere: header `Version:` + `HTW_PT_VERSION` in `plugin-template/plugin-template.php` (bootstrap reads the constant), `readme.txt` Stable tag + changelog, `AI-GUIDE.md` `Plugin-Version`, `package.json` / `package-lock.json`. Add a Keep a Changelog entry to `CHANGELOG.md`. Do not put the version in `product.json`.
 3. Run `composer lint && composer phpcs && composer phpstan && composer test`, `php scripts/check-catalog.php`, and `npm run build:strict` when assets ship. Merge `dev` -> `main`, push.
 4. Tag on `main`: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`. **The tag must equal the header `Version:`**. A `-beta` suffix makes a prerelease.
-5. Actions builds per `.release.yml` (only the plugin folder), verifies, and publishes the zip. howtowp.ir serves the latest Release. There is no in-dashboard auto-updater.
+5. Actions builds per `.release.yml` (only the plugin folder), verifies, and publishes the zip. howtowp.ir serves that Release. The howtowp brand leaves `update_server_url` empty, so it does not update from the dashboard. The same annotated tag then builds the wpland brand. When `WPLAND_PUSH_TOKEN` is set, that tree is pushed to the mirror repo and published there. The mirror never pushes back.
 6. Version-mismatch failure: fix the version and re-tag; delete the wrong tag only if no Release was published, otherwise ship the next patch.
 7. Never commit zips, dev `vendor/`, `node_modules/`, `.env`, tokens, or compiled kit CSS. Never force-push `main`. Never move a tag with a published Release.
 

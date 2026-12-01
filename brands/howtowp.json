@@ -1,0 +1,20 @@
+{
+  "id": "howtowp",
+  "display_name": {
+    "prefix": "",
+    "suffix": ""
+  },
+  "author": "How to WP",
+  "author_uri": "https://howtowp.ir",
+  "plugin_uri": "https://howtowp.ir/plugins/{slug}",
+  "support_url": "https://howtowp.ir",
+  "docs_url": "https://howtowp.ir/plugins/{slug}",
+  "update_uri": "https://howtowp.ir",
+  "update_server_url": "",
+  "license_server_url": "https://howtowp.ir",
+  "default_locale": "fa_IR",
+  "contributors": "howtowp",
+  "mirror": {
+    "repo": ""
+  }
+}

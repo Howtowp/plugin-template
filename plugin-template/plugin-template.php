@@ -3,7 +3,7 @@
  * Plugin Name:       Plugin Template
  * Plugin URI:        https://howtowp.ir/plugins/plugin-template
  * Description:       Shared starter for How to WP plugins. Admin UI is React and VibeFarsi.
- * Version:           0.4.0
+ * Version:           0.5.0
  * Requires at least: 6.8
  * Requires PHP:      8.1
  * Author:            How to WP
@@ -13,6 +13,10 @@
  * Text Domain:       plugin-template
  * Domain Path:       /languages
  * Update URI:        https://howtowp.ir
+ *
+ * Store URLs for this build live in brand.php (author, docs, support, update).
+ * scripts/build-brand.php rewrites that file and the headers above for another
+ * brand. It does not change the text domain, namespaces, or saved option keys.
  *
  * Plugin Name needs at least five Latin letters (Plugin Check). The translated
  * title is Text::PluginName (English source, fa_IR in languages/).
@@ -30,7 +34,7 @@ declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'HTW_PT_VERSION', '0.4.0' ); // Keep equal to the Version header (release check + tests).
+define( 'HTW_PT_VERSION', '0.5.0' ); // Keep equal to the Version header (release check + tests).
 define( 'HTW_PT_FILE', __FILE__ );
 define( 'HTW_PT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'HTW_PT_URL', plugin_dir_url( __FILE__ ) );
@@ -89,6 +93,19 @@ if (
 }
 
 require_once HTW_PT_DIR . 'src/Text.php';
+require_once HTW_PT_DIR . 'src/Support/Brand.php';
+require_once HTW_PT_DIR . 'src/Support/UpdateChecker.php';
+
+// Brand URLs come from brand.php. The update client does nothing when that
+// file's update server URL is empty, including this howtowp copy.
+add_action(
+	'init',
+	static function () {
+		\HowToWP\PluginTemplate\Support\Brand::register();
+		\HowToWP\PluginTemplate\Support\UpdateChecker::register();
+	}
+);
+
 require_once HTW_PT_DIR . 'lib/bluwp/bridge.php';
 
 // $embedded is this plugin's own Bluwp tree. consume() also registers the

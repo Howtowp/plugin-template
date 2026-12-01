@@ -1,0 +1,32 @@
+{
+  "id": "wpland",
+  "display_name": {
+    "prefix": "",
+    "suffix": "",
+    "todo": "TODO: set prefix and/or suffix if the English store title should differ from the Howtowp name."
+  },
+  "author": "TODO",
+  "author_uri": "https://wpland.org",
+  "plugin_uri": "https://wpland.org/plugins/{slug}",
+  "support_url": "https://wpland.org",
+  "docs_url": "https://wpland.org",
+  "update_uri": "https://wpland.org",
+  "update_server_url": "",
+  "update_server_todo": "TODO: set update_server_url to the licensed update endpoint based at https://wpland.org. Empty disables the in-dashboard client.",
+  "license_server_url": "https://wpland.org",
+  "license_server_todo": "TODO: set the WooCommerce license endpoint if it is not the store home https://wpland.org.",
+  "default_locale": "en_US",
+  "contributors": "wpland",
+  "mirror": {
+    "repo": "wpland/{slug}",
+    "todo": "TODO: change the org if the mirror GitHub org is not wpland. Create that empty repo before the first annotated tag."
+  },
+  "todo": [
+    "author is TODO until the English store display name is known",
+    "confirm plugin, support, docs, and license URLs under https://wpland.org",
+    "set display_name prefix or suffix when the English title should differ",
+    "set update_server_url when the WooCommerce update endpoint is live",
+    "confirm mirror.repo (default wpland/{slug}) and create the empty repository",
+    "add the Actions secret WPLAND_PUSH_TOKEN with contents:write on the mirror org only"
+  ]
+}
