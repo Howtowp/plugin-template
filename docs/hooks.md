@@ -10,6 +10,10 @@ All hooks use the `htw_pt_` prefix. Keep this list in sync with `plugin-template
 | `htw_pt_settings_schema` | filter | `array $schema` | Settings form schema before the REST response. |
 | `htw_pt_settings` | filter | `array $settings` | Sanitized settings before they are saved. |
 | `htw_pt_sample_cron` | action | — | Fired by `crons/sample.php`. Delete that file if the product has no use for it. |
+| `htw_pt_update_license` | filter | `string $license` | License key sent as `X-HTW-License` on an update check. Empty skips the header. The template does not store it. |
+| `htw_pt_update_request_url` | filter | `string $url`, `string $server` | Replace the update request URL. Anything other than an https URL is ignored. |
+
+The update client in `src/Support/UpdateChecker.php` registers only when `brand.php` `update_server_url` is non-empty. The howtowp copy leaves it empty. A successful response is remembered in the transient `htw_pt_brand_update`.
 
 ## REST
 

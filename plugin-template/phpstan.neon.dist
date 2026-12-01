@@ -4,6 +4,7 @@ parameters:
 	phpVersion: 80100
 	paths:
 		- plugin-template.php
+		- brand.php
 		- uninstall.php
 		- bootstrap
 		- pages

@@ -19,6 +19,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.1"
+          extensions: zip
           coverage: none
 
       - uses: actions/setup-node@v4
@@ -32,6 +33,26 @@ jobs:
 
       - name: Header, product.json, and AI-GUIDE versions
         run: php scripts/check-catalog.php
+
+      - name: Wpland brand build rewrites metadata only
+        run: |
+          php scripts/build-brand.php --brand=wpland --out=/tmp/wpland-brand > /tmp/wpland-brand.json
+          php -r '
+          define( "ABSPATH", "/tmp" );
+          $meta = json_decode( (string) file_get_contents( "/tmp/wpland-brand.json" ), true );
+          if ( ! is_array( $meta ) ) { fwrite( STDERR, "brand build returned no JSON\n" ); exit( 1 ); }
+          $tree = $meta["tree"];
+          $slug = $meta["slug"];
+          $main = (string) file_get_contents( $tree . "/" . $slug . ".php" );
+          $brand = require $tree . "/brand.php";
+          if ( ( $brand["id"] ?? "" ) !== "wpland" ) { fwrite( STDERR, "brand id\n" ); exit( 1 ); }
+          if ( ! str_contains( $main, "Text Domain:" ) || ! str_contains( $main, $slug ) ) { exit( 1 ); }
+          if ( ! str_contains( $main, "https://wpland.org" ) ) { fwrite( STDERR, "update uri\n" ); exit( 1 ); }
+          $src = hash_file( "sha256", "plugin-template/lib/bluwp/bridge.php" );
+          $dst = hash_file( "sha256", $tree . "/lib/bluwp/bridge.php" );
+          if ( $src !== $dst ) { fwrite( STDERR, "bluwp changed\n" ); exit( 1 ); }
+          echo "wpland brand build ok\n";
+          '
 
       - name: Rebuild admin assets and fail if they are stale
         working-directory: plugin-template

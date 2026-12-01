@@ -10,7 +10,7 @@
 
 ---
 
-Plugin-Version: 0.4.0
+Plugin-Version: 0.5.0
 
 ## Who this is for
 
@@ -23,6 +23,7 @@ After `scripts/init.sh` the folder, namespace, and prefixes below are renamed. U
 Admin screens are JSON schemas rendered by a React app (VibeFarsi components, Tailwind) built into `assets/admin`. React comes from WordPress (`wp-element`), not from this plugin. Bluwp itself ships inside this plugin at `lib/bluwp` (customers do not install a second plugin). Its PHP namespace is `Howtowp\Bluwp`. If the site already has the standalone Bluwp plugin active, that copy is used instead, as long as it is on the same 0.3 line (`>= 0.3.0` and `< 0.4.0`). The screen direction follows the site locale (`is_rtl()`). LTR uses a Latin system font. RTL uses Vazirmatn (`HowToWP Sans`). IranSans is not bundled.
 
 - `plugin-template.php` — headers, constants (`HTW_PT_FILE`, `HTW_PT_VERSION`, `HTW_PT_SLUG`, `HTW_PT_CAPABILITY`), then `BluwpBridgeV1::consume()` for the embedded Bluwp. The main filename is always `HTW_PT_FILE` (`__FILE__`). Do not hardcode it. Do not add `Requires Plugins: bluwp`.
+- `brand.php` — store URLs for this build (author, plugin, support, docs, update, license) and the default locale. Read them with `HowToWP\PluginTemplate\Support\Brand`. Do not hardcode `howtowp.ir`. The update client is off while `update_server_url` is empty.
 - `lib/bluwp/` — embedded Bluwp. Do not edit it. A newer copy is installed by the product author with `scripts/update-bluwp.sh`.
 - `bootstrap/app.php` — Bluwp app name, autoload, REST namespace `plugin-template/v1`, admin asset handle.
 - `hooks/early/woocommerce.php` — declares WooCommerce HPOS and checkout-blocks compatibility with `HTW_PT_FILE`. `htw_pt_loaded` fires on `init` priority 2, after Bluwp boots the plugin.
@@ -46,6 +47,8 @@ A compatible Bluwp (embedded, or a standalone plugin on the 0.3 line, namespace 
 | `htw_pt_settings_schema` | filter | `array $schema` | Change the settings form schema before it is sent to the admin kit. |
 | `htw_pt_settings` | filter | `array $settings` | Change sanitized settings immediately before they are saved. |
 | `htw_pt_sample_cron` | action | — | Fired by the sample cron in `crons/sample.php`. |
+| `htw_pt_update_license` | filter | `string $license` | License key for an update check. Empty skips the `X-HTW-License` header. |
+| `htw_pt_update_request_url` | filter | `string $url`, `string $server` | Replace the update request URL with another https URL. |
 
 Options: `htw_pt_settings` (the form) and `htw_pt_texts` (customer-string overrides). Deleting the plugin removes them, and drops `htw_pt_notes`, only when “delete data” was enabled.
 

@@ -5,6 +5,14 @@ The WordPress-facing changelog lives in `plugin-template/readme.txt`.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-01
+### Added
+- `brands/howtowp.json` and `brands/wpland.json`. `php scripts/build-brand.php --brand=<id>` (PHP 8.1) copies the shippable plugin, rewrites only the headers, readme contributors and download line, and `brand.php`, then writes `dist/<slug>-<brand>-<version>.zip`. Option keys, the text domain, namespaces, and Bluwp are not rewritten.
+- On an annotated `v*` tag, after the Howtowp release, the workflow builds the wpland brand. When `WPLAND_PUSH_TOKEN` is set it pushes that tree to the mirror repo's `main`, creates the same tag, and attaches the zip to a GitHub Release. A missing secret skips the mirror with a warning. The mirror does not push back.
+- Optional update client using the core `update_plugins_{hostname}` hook and the brand update server URL. It stays off when that URL is empty. The JSON body is sanitized with `map_deep()`.
+### Changed
+- Store URLs are read from `brand.php` instead of being hardcoded only in the plugin header. The howtowp copy still has an empty update server URL, so howtowp.ir does not offer in-dashboard updates.
+
 ## [0.4.0] - 2026-11-21
 ### Added
 - English is the source language. Persian (`fa_IR`) ships in `languages/` (`plugin-template.pot`, `plugin-template-fa_IR.po`, `.mo`, and the JS JSON for `assets/admin/screen.js`).
